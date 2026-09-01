@@ -725,13 +725,7 @@
     const TARGET_API = "https://tenjinomuta-tid-json.sakuraps1134.workers.dev/";
     const DEFAULT_ICON = "https://img.elesite-next.com/hatena.png";
 
-    const PROXY_GENERATORS = [
-      (url) => `https://corsproxy.io/?${encodeURIComponent(url)}`,
-      (url) => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
-      (url) => `https://thingproxy.freeboard.io/fetch/${url}`,
-      (url) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`,
-      (url) => `https://jsonp.afeld.me/?url=${encodeURIComponent(url)}`
-    ];
+    
 
     const ALPHA_MAP = { '1':'A', '7':'G', 'A':'J', 'B':'K', 'C':'L', 'D':'H', '3':'S' };
     const TYPE_PRIORITY = { 'ltd': 3, 'exp': 2, 'loc': 1 };
@@ -774,21 +768,35 @@
     }
 
     async function fetchWithRetry(url) {
-      const cacheBusterUrl = `${url}${url.includes('?') ? '&' : '?'}_t=${Date.now()}`;
-      for (let i = 0; i < PROXY_GENERATORS.length; i++) {
-        try {
-          const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 5000);
-          const res = await fetch(PROXY_GENERATORS[i](cacheBusterUrl), { signal: controller.signal });
-          clearTimeout(timeoutId);
-          if (res.ok) {
-            const data = JSON.parse(await res.text());
-            if (data && (data.locationObjects || data.fileVersion || typeof data === 'object')) return data;
-          }
-        } catch (e) {}
-      }
-      throw new Error("通信エラー");
+  const cacheBusterUrl =
+    `${url}${url.includes('?') ? '&' : '?'}_t=${Date.now()}`;
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 5000);
+
+  try {
+    const res = await fetch(cacheBusterUrl, {
+      method: "GET",
+      cache: "no-store",
+      signal: controller.signal
+    });
+
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
     }
+
+    const data = await res.json();
+
+    if (data && typeof data === "object") {
+      return data;
+    }
+
+    throw new Error("JSONデータが不正です");
+
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
 
     function buildGrid() {
       const grid = document.getElementById("diagramGrid");
