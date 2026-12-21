@@ -722,7 +722,8 @@
     ];
 
     const TOTAL_ROWS = 148;
-    const TARGET_API = "https://busnavi-railway.nnr.co.jp/tenjin_omuta/tenjin-omuta.json";
+ const PROXY_BASE = "https://tenjinomuta-tid-json.sakuraps1134.workers.dev"; // 自分のURL（末尾の / なし）
+const TARGET_API = `${PROXY_BASE}/location`;
     const DEFAULT_ICON = "https://img.elesite-next.com/hatena.png";
 
     
@@ -1159,7 +1160,7 @@
 
     async function fetchTrainPositionSplit(retsuban, currentTime, selectDate, dayId) {
       try {
-        const apiUrl = `https://www.elesite-next.com/fastapi/get_train_position_split?rosen_code=nishitetsu_omuta&current_time=${currentTime}&day_id=${dayId}&select_date=${selectDate}&second=0&concat_mode=false&route_id=283`;
+const apiUrl = `${PROXY_BASE}/position?rosen_code=nishitetsu_omuta&current_time=${currentTime}&day_id=${dayId}&select_date=${selectDate}&second=0&concat_mode=false&route_id=283`;
         const res = await fetchWithRetry(apiUrl);
 
         if (res && res.train_position) {
